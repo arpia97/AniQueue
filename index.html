@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark"><title>AniQueue · Watching</title>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script>
+</head>
+<body>
+<header><div class="width line">
+  <div class="brand">AniQueue</div><h1>Watching</h1>
+  <div class="push line"><span id="mode"></span><button id="accounts" class="dark"><span>Accounts</span></button></div>
+</div></header>
+<main class="width">
+  <p id="summary" role="status" class="sr">Loading your list…</p>
+  <div id="notice" role="status" hidden></div>
+  <section class="tools line">
+    <nav class="line" aria-label="Filter anime">
+      <button data-view="all">All anime <b></b></button>
+      <button data-view="diff">Out of sync <b></b></button>
+      <button data-view="history">History <b></b></button>
+    </nav>
+    <div class="line push">
+      <span id="activity" role="status"></span>
+      <label class="search"><i data-icon="search"></i><input type="search" id="search" placeholder="Search anime" aria-label="Search anime"></label>
+      <button id="refresh" class="square" title="Refresh lists" aria-label="Refresh lists"><i data-icon="refresh"></i></button>
+    </div>
+  </section>
+  <div id="rows" class="columns" aria-label="Watching list"></div>
+  <section id="history" aria-label="Update history" hidden></section>
+  <div id="foot"></div>
+</main>
+<dialog id="dialog" aria-labelledby="heading">
+ <div class="line"><h2 id="heading"></h2><button class="push square" id="close" aria-label="Close"><i data-icon="x"></i></button></div>
+ <div id="content"></div>
+</dialog>
+</body></html>
