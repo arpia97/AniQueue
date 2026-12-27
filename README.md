@@ -26,6 +26,12 @@ For a new registration, name the client AniQueue. If a description is required, 
 
 ## Watching list
 
+Use **JP** (default) for romaji or **EN** for English. If English is unavailable, the original list title stays visible. Title sorting follows the displayed language. Search accepts both versions.
+
+Choose **AniList** (default) or **MAL** under **Main site**. Click an anime title to open its page in a new tab. The browser remembers both preferences. Progress and scores still update all connected Watching entries for that show.
+
+For a MAL-only title, opening its AniList link looks up the public MAL anime ID on AniList. If the chosen site has no unique match or the lookup fails, AniQueue opens the known page on the other site. Older History entries may lack an alternate title or page ID.
+
 Click the pushpin on the right of a title to highlight it and keep it at the top of its column. Click again to unpin it. You can pin several shows. Your selected sort applies within each group, and search and **Hide caught up** still apply. Pins are saved in this browser and leave your AniList and MyAnimeList accounts unchanged.
 
 **Airing** and **Finished Airing** describe the release schedule. Both columns show only anime on your Watching lists. They sit side by side on desktop and stack on narrow screens. AniQueue uses AniList's release status first, then MyAnimeList's when needed. **Other releases** appears only for Watching entries on hiatus, cancelled, unreleased or missing a status. The demo uses simulated release data.
@@ -43,7 +49,7 @@ Each column remembers its own sort order in this browser. Choose title, recent u
 ## Automatic updates
 
 - **+** and **−** immediately send a progress change to every connected Watching entry for that title. You can also type progress or a score. Press **Enter** or leave the field to save it. Press **Escape** while typing to cancel. There is no review screen.
-- The app shows romaji names when available and uses MAL's main title for MAL-only entries. Search accepts alternate English and Japanese titles. Entries are matched by unique MAL ID. A dash beside AL or MAL means the anime is missing from that Watching list.
+- JP uses MAL's main title for MAL-only entries. Search also accepts Japanese titles and aliases. Entries are matched by unique MAL ID. A dash beside AL or MAL means the anime is missing from that Watching list.
 - **Out of sync** shows differing episode counts or ratings. The controls start at the higher count and set both entries to the new value. The circular arrow matches the lower count to the higher one. If totals differ, the smaller known total limits shared edits. Unknown totals show **?**.
 - Enter a shared score from 1 to 10. **0** clears a rating. When the ratings differ, the field shows **Set**. Type a new score and press Enter, or click an underlined rating to use it on both sites. Only entries that need changing are updated.
 - Rating colors run from red through yellow to green. Unrated entries are gray. Other scales use the equivalent position on the 10-point scale for color. AniList's 100-point scale uses ten times the entered score. The 5- and 3-point scales use the nearest proportional rating, with a minimum of 1 for a positive score. AniList-only entries with decimal or 100-point scales accept tenths.

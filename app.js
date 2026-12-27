@@ -22,6 +22,39 @@ let info, demo=false, rows=[], filter='all', busy=false, saving=false;
 let logEntries=[], queue=[], reverting=false, refreshTimer, pointerOnRow=false;
 const rowById=id=>rows.find(r=>r.key===Number(id));
 const demoKey='aniqueue.demo.events.v2';
+const mainSite=$('#mainSite');
+let language='jp';
+try{
+ if(localStorage.getItem('aniqueue.language')==='en')language='en';
+ if(localStorage.getItem('aniqueue.mainSite')==='mal')mainSite.value='mal';
+}catch{}
+function showLanguage(){
+ for(const button of $$('[data-lang]'))button.setAttribute('aria-pressed',String(button.dataset.lang===language));
+}
+showLanguage();
+for(const button of $$('[data-lang]'))button.onclick=()=>{
+ language=button.dataset.lang;
+ try{localStorage.setItem('aniqueue.language',language)}catch{}
+ showLanguage();
+ render();
+};
+mainSite.onchange=()=>{
+ try{localStorage.setItem('aniqueue.mainSite',mainSite.value)}catch{}
+ render();
+};
+function displayTitle(item){
+ return (language==='en'&&item.english)||item.romaji||item.english||'Untitled';
+}
+function titleLink(item){
+ const text=escapeText(displayTitle(item));
+ const al=Number.isInteger(item.alId)&&item.alId>0?'https://anilist.co/anime/'+item.alId:null;
+ const mal=Number.isInteger(item.malId)&&item.malId>0?'https://myanimelist.net/anime/'+item.malId:null;
+ const lookup=mal&&info.titleLinks?'/anilist/from-mal/'+item.malId:null;
+ const href=mainSite.value==='mal'?mal||al:al||lookup||mal;
+ if(!href)return text;
+ const site=href===mal?names.mal:names.al;
+ return `<a href="${href}" target="_blank" rel="noopener noreferrer" title="Open on ${site} in a new tab">${text}</a>`;
+}
 const pinKey='aniqueue.pins';
 const pins=new Set();
 try{
@@ -93,6 +126,7 @@ async function api(action,body={}) {
 }
 
 // Offline demo data
+const demoPages=[[154587,52991],[1,1],[161645,54492],[171018,57334],[153518,52701],[20464,20583],[21,21],[21827,33352]];
 function demoLists(){
  const base=Math.floor(Date.now()/1800000)*1800;
  const broadcasts={0:[16,30],2:[16,3],4:[12,57],6:[1120,18]};
@@ -112,7 +146,8 @@ function demoLists(){
   const airing=[0,2,4,6].includes(i);
   const release=j?(airing?'currently_airing':'finished_airing'):(airing?'RELEASING':'FINISHED');
   const upcoming=airing?{episode:broadcasts[i][0],airingAt:base+broadcasts[i][1]*3600}:null;
-  return progress==null?[]:[{id:i+1,match:i+1,title,total,progress,release,upcoming,updated:1710000000+i*86400,score:j?m:a,scale:j?'POINT_10':'POINT_10_DECIMAL',aliases}];
+  const english=aliases.length>1?aliases[0]:title;
+  return progress==null?[]:[{id:i+1,match:i+1,title,english,total,progress,release,upcoming,updated:1710000000+i*86400,score:j?m:a,scale:j?'POINT_10':'POINT_10_DECIMAL',aliases}];
  })]));
 }
 const releaseNames={
@@ -139,9 +174,15 @@ function joinLists(data) {
   const match=pair.al?.match;
   const malId=pair.mal?.id||(matches.get(match)===1?match:null);
   const pinId=(demo?'demo:':'')+(malId?'mal:'+malId:'al:'+(pair.al.media??pair.al.id));
-  return {...pair,key:i,pinId,title:items[0].title,total:caps.length?Math.min(...caps):null,
+  const [alPage,malPage]=demo?demoPages[items[0].id-1]:[pair.al?.media,pair.mal?.id||match];
+  // Earlier local servers supplied English only in the alternate titles.
+  const english=(pair.al?.english===undefined?pair.al?.aliases[1]:pair.al.english)?.trim()||
+                (pair.mal?.english===undefined?pair.mal?.aliases[2]:pair.mal.english)?.trim();
+  return {...pair,key:i,pinId,romaji:items[0].title,english,alId:alPage,malId:malPage,
+   get title(){return displayTitle(this)},
+   total:caps.length?Math.min(...caps):null,
    schedule:{upcoming,checked:upcoming?Date.now():0},
-   terms:items.flatMap(e=>[e.title,...e.aliases]).join(' ').toLowerCase().replaceAll("'",'’')};
+   terms:items.flatMap(e=>[e.title,e.english,...e.aliases]).join(' ').toLowerCase().replaceAll("'",'’')};
  });
 }
 const zone=Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -334,7 +375,7 @@ function template(r){
  const pinned=pins.has(r.pinId);
  return `<fieldset class="row${pinned?' pinned':''}" data-id="${r.key}" ${locked?'disabled':''}>
   <div class="identity">
-   <h3 class="anime">${title}</h3>
+   <h3 class="anime">${titleLink(r)}</h3>
    <div class="saved line">${count(r,'al')}${count(r,'mal')}</div>
    ${finishing(r)?'<small class="finish-label">Finishing…</small>':''}
    ${sectionOf(r)==='other'?'<small>'+releaseOf(r)+'</small>':''}
@@ -623,11 +664,12 @@ function buildChange(job,site){
  }
  if(!Object.keys(changes).length)return null;
  const old=Object.fromEntries(Object.keys(changes).map(k=>[k,k==='status'?'watching':entry[k]]));
- return {site,group,title:r.title,id:entry.id,scale:entry.scale,changes,old,session:info.sites[site]?.session};
+ return {site,group,title:r.title,romaji:r.romaji,english:r.english,alId:r.alId,malId:r.malId,
+  id:entry.id,scale:entry.scale,changes,old,session:info.sites[site]?.session};
 }
 function simulate(body){
- const {site,group,title,id,scale,changes,old}=body;
- const event={eventId:crypto.randomUUID(),group,title,id,site,scale,before:old,after:changes,when:Date.now()};
+ const {site,group,title,romaji,english,alId,malId,id,scale,changes,old}=body;
+ const event={eventId:crypto.randomUUID(),group,title,romaji,english,alId,malId,id,site,scale,before:old,after:changes,when:Date.now()};
  return {confirmed:changes,left:changes.status==='completed',event};
 }
 async function drain(){
@@ -699,15 +741,24 @@ function historyGroups(){
  return groups;
 }
 function renderHistory(){
- const q=$('#search').value.trim().toLowerCase();
- const records=[...historyGroups().values()].filter(g=>g.entries.some(e=>e.title.toLowerCase().includes(q)));
- $('#history').innerHTML=records.map(({entries,pending,blocked})=>{
+ const q=$('#search').value.trim().toLowerCase().replaceAll("'",'’');
+ const byEntry=new Map();
+ for(const r of rows)for(const site of sites)if(r[site])byEntry.set(site+':'+r[site].id,r);
+ const records=[...historyGroups().values()].map(group=>{
+  const entries=group.entries, first=entries[0];
+  const row=entries.map(e=>byEntry.get(e.site+':'+e.id)).find(Boolean);
+  const [alId,malId]=demo?(demoPages[first.id-1]||[]):[first.alId,first.malId||entries.find(e=>e.site==='mal')?.id];
+  const item=row||{romaji:first.romaji||first.title,english:first.english,alId,malId};
+  const terms=[item.terms,item.romaji,item.english,...entries.map(e=>e.title)].join(' ').toLowerCase().replaceAll("'",'’');
+  return {...group,item,terms};
+ }).filter(g=>g.terms.includes(q));
+ $('#history').innerHTML=records.map(({entries,pending,blocked,item})=>{
   const e=entries[0];
   const details=entries.map(item=>`<div class="history-change">${badge(item.site)}${historyText(item)}
    ${item.revertedAt?'<small>Reverted '+localStamp.format(item.revertedAt)+'</small>':''}</div>`).join('');
   const button=pending.length?`<button data-revert="${escapeText(e.group)}" ${blocked||busy||saving||reverting?'disabled':''}
    title="${blocked?'Revert newer changes to these fields first':'Restore the previous values'}"><i>${icon('undo')}</i>${pending.length===entries.length?'Revert':'Revert remaining'}</button>`:'';
-  return `<article class="history-entry"><div><h3 class="anime">${escapeText(e.title)}</h3>
+  return `<article class="history-entry"><div><h3 class="anime">${titleLink(item)}</h3>
    <time datetime="${new Date(e.when).toISOString()}">${localStamp.format(e.when)}</time></div>
    <div>${details}</div><div class="history-action">${button}</div></article>`;
  }).join('')||'<div class="empty">'+(busy?'Loading history…':q?'No matching updates.':'Your saved episode and score changes will appear here.')+'</div>';

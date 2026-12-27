@@ -257,7 +257,7 @@ def watching(site, account):
                     continue
                 t = m["title"]
                 entries[item["id"]] = dict(id=item["id"], media=m["id"], match=m.get("idMal"),
-                    title=t.get("romaji") or t.get("english") or t.get("native"),
+                    title=t.get("romaji") or t.get("english") or t.get("native"), english=t.get("english"),
                     aliases=list(t.values()), progress=item["progress"], total=m.get("episodes"),
                     release=m.get("status"), updated=item.get("updatedAt"), upcoming=m.get("nextAiringEpisode"),
                     score=item[scale] or 0, scale=scale)
@@ -272,7 +272,7 @@ def watching(site, account):
                     continue
                 t = m.get("alternative_titles") or {}
                 entries[m["id"]] = dict(id=m["id"], media=m["id"], match=m["id"],
-                    title=m["title"] or t.get("en") or t.get("ja"),
+                    title=m["title"] or t.get("en") or t.get("ja"), english=t.get("en"),
                     aliases=[m["title"], t.get("ja"), t.get("en"), *(t.get("synonyms") or [])],
                     progress=ls["num_episodes_watched"], total=m.get("num_episodes") or None,
                     release=m.get("status"), updated=ls.get("updated_at"),
@@ -283,6 +283,23 @@ def watching(site, account):
         if len(entries) == before:
             raise Problem("List pagination stalled. Refresh and try again.")
         page += 1
+
+
+def anilist_link(mal_id):
+    """Resolve a MAL-only title on demand, without sending account information."""
+    query = """query($id:Int!) {
+      Page(perPage:2) { media(type:ANIME, idMal:$id) { id } }
+    }"""
+    try:
+        with locks[AL]:
+            matches = gql(None, query, id=mal_id)["Page"]["media"]
+        if len(matches) == 1:
+            media_id = matches[0]["id"]
+            if type(media_id) is int and 0 < media_id < 2**31:
+                return f"https://anilist.co/anime/{media_id}"
+    except (Problem, KeyError, TypeError):
+        pass
+    return f"https://myanimelist.net/anime/{mal_id}"
 
 
 def schedules(site, ids):
@@ -469,6 +486,14 @@ def logged_update(site, a, body):
     event = dict(eventId=secrets.token_hex(16), group=group, site=site, id=body["id"],
                  title=str(body.get("title") or "Anime")[:500], scale=body.get("scale"),
                  when=int(time.time()*1000), before=result.pop("before"), after=result.pop("after"))
+    for key in ("alId", "malId"):
+        value = body.get(key)
+        if type(value) is int and 0 < value < 2**31:
+            event[key] = value
+    for key in ("romaji", "english"):
+        value = body.get(key)
+        if isinstance(value, str) and value:
+            event[key] = value[:500]
     records.insert(0, event)
     result["event"] = event.copy()
     return save_history(site, a, result)
@@ -500,7 +525,7 @@ def action(path, body):
         return {"sites": {s: {k:a[k] for k in ("name","session","remember")}
                           for s,a in accounts.copy().items()}, "vault":bool(VAULT), "warnings":warnings,
                 "malSecretSupported":True, "releaseStatus":True, "schedules":True, "history":True,
-                "explicitScores":True}
+                "explicitScores":True, "titleLinks":True}
     site = body.get("site")
     if site not in NAMES:
         raise Problem("Unknown service.")
@@ -569,6 +594,11 @@ class Handler(BaseHTTPRequestHandler):
         if url.path in FILES:
             name, mime = FILES[url.path]
             return self.send((ROOT/name).read_bytes(), mime=mime)
+        if url.path.startswith("/anilist/from-mal/"):
+            key = url.path.removeprefix("/anilist/from-mal/")
+            if not (key.isascii() and key.isdigit() and len(key) <= 10 and 0 < int(key) < 2**31):
+                return self.send(status=404)
+            return self.send(status=303, location=anilist_link(int(key)))
         site = url.path.split("/")[-1]
         if site in NAMES and url.path == "/callback/"+site:
             try:

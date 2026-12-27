@@ -8,7 +8,18 @@
 <body>
 <header><div class="width line">
   <div class="brand">AniQueue</div><h1>Watching</h1>
-  <div class="push line"><span id="mode"></span><button id="accounts" class="dark"><span>Accounts</span></button></div>
+  <div class="preferences push line">
+    <div class="language" role="group" aria-label="Title language">
+      <button type="button" data-lang="jp" aria-pressed="true" title="Romaji titles">JP</button>
+      <button type="button" data-lang="en" aria-pressed="false" title="English titles">EN</button>
+    </div>
+    <label class="main-site line">Main site
+      <select id="mainSite" title="Open anime titles on this site">
+        <option value="al">AniList</option><option value="mal">MAL</option>
+      </select>
+    </label>
+  </div>
+  <div class="line account-tools"><span id="mode"></span><button id="accounts" class="dark"><span>Accounts</span></button></div>
 </div></header>
 <main class="width">
   <p id="summary" role="status" class="sr">Loading your list…</p>

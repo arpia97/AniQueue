@@ -14,6 +14,15 @@ input[type=number]{appearance:textfield;-moz-appearance:textfield;padding:0;text
 input::-webkit-inner-spin-button,input::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 input::placeholder{color:#909197}i svg{width:17px;height:17px}a,.down,.low{color:var(--active)}
 header>.line{height:76px;gap:14px}.brand,h1{font-size:19px;letter-spacing:-.6px;font-weight:650}h1{color:var(--sub);font-weight:400}h1:before{content:"/";margin-right:14px;color:#65656b}#mode{color:var(--sub);font-size:13px}#accounts{font-size:13px;min-height:32px}
+.preferences{gap:18px}
+.language{display:flex;border-radius:6px;background:var(--panel);border:1px solid var(--edge);padding:2px}
+.language button{min-height:26px;padding:0 10px;font-size:12px;font-weight:600;background:none;border:0;border-radius:4px;color:var(--sub)}
+.language button[aria-pressed=true]{background:#42312b;color:var(--active)}
+.main-site{font-size:13px;color:var(--sub);gap:8px}
+#mainSite{font-size:13px;min-height:32px;color:var(--fg);padding:0 6px}
+.account-tools{border-left:1px solid var(--edge);padding-left:14px}
+.anime a{color:inherit;text-decoration:none}
+.anime a:hover,.anime a:focus-visible{color:var(--active);text-decoration:underline;text-underline-offset:3px}
 .tools{margin:12px 0 0;border-bottom:1px solid var(--edge);align-items:flex-end}nav.line{gap:24px}nav button{color:var(--sub);gap:7px;border-bottom:2px solid transparent;border-radius:0;padding:0 0 5px;min-height:47px}
 nav button b{font-weight:400;font-size:12px;color:var(--sub)}nav button[aria-pressed=true]{border-color:var(--active);color:var(--fg)}
 nav button:enabled:hover{background:none}nav button:focus-visible{outline-offset:0}
@@ -135,6 +144,11 @@ dialog .check{gap:8px;margin:10px 0}dialog .primary{min-height:40px;width:100%}d
  header>.line{height:62px}.tools{margin:0;flex-wrap:wrap;gap:6px}.tools>.line.push{order:-1;width:100%;margin-bottom:0}
  .search,.search input{flex:1;min-width:0}.search input{width:100%}nav button{min-height:40px;padding:0;font-size:13px}
  .empty{padding:24px 0}.nudge input,.rating input[type=number]{font-size:16px}
+}
+@media(max-width:715px){
+ header>.line{height:auto;flex-wrap:wrap;padding:15px 0 12px}
+ .account-tools{margin-left:auto;border:0;padding:0}
+ .preferences{order:1;width:100%;justify-content:space-between}
 }
 @media(max-width:500px){
  header>.line{gap:9px}h1:before{margin-right:8px}.brand,h1{font-size:16px}#mode{display:none}
