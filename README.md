@@ -30,7 +30,9 @@ Use **JP** (default) for romaji or **EN** for English. If English is unavailable
 
 Choose **AniList** (default) or **MAL** under **Main site**. Click an anime title to open its page in a new tab. The browser remembers both preferences. Progress and scores still update all connected Watching entries for that show.
 
-For a MAL-only title, opening its AniList link looks up the public MAL anime ID on AniList. If the chosen site has no unique match or the lookup fails, AniQueue opens the known page on the other site. Older History entries may lack an alternate title or page ID.
+Click **AL** or **MAL** below a title to open that site's anime page in a new tab, regardless of your main site. This also works when the show is on only one Watching list.
+
+For a MAL-only title, opening its AniList link looks up the public MAL anime ID on AniList. If a unique page is unavailable, the **AL** and **MAL** labels search the selected site for the title. Clicking the title itself falls back to the known page on the other site. Older History entries may lack an alternate title or page ID.
 
 Click the pushpin on the right of a title to highlight it and keep it at the top of its column. Click again to unpin it. You can pin several shows. Your selected sort applies within each group, and search and **Hide caught up** still apply. Pins are saved in this browser and leave your AniList and MyAnimeList accounts unchanged.
 

@@ -45,15 +45,32 @@ mainSite.onchange=()=>{
 function displayTitle(item){
  return (language==='en'&&item.english)||item.romaji||item.english||'Untitled';
 }
+function animePage(item,site,search=false){
+ const id=site==='al'?item.alId:item.malId;
+ if(Number.isInteger(id)&&id>0){
+  return (site==='al'?'https://anilist.co/anime/':'https://myanimelist.net/anime/')+id;
+ }
+ const query=search?encodeURIComponent(item.romaji||displayTitle(item)):'';
+ if(site==='al'&&info.titleLinks&&Number.isInteger(item.malId)&&item.malId>0){
+  return '/anilist/from-mal/'+item.malId+(search?'?search='+query:'');
+ }
+ if(search)return (site==='al'?'https://anilist.co/search/anime?search=':'https://myanimelist.net/anime.php?q=')+query;
+ return null;
+}
 function titleLink(item){
  const text=escapeText(displayTitle(item));
- const al=Number.isInteger(item.alId)&&item.alId>0?'https://anilist.co/anime/'+item.alId:null;
- const mal=Number.isInteger(item.malId)&&item.malId>0?'https://myanimelist.net/anime/'+item.malId:null;
- const lookup=mal&&info.titleLinks?'/anilist/from-mal/'+item.malId:null;
- const href=mainSite.value==='mal'?mal||al:al||lookup||mal;
+ let site=mainSite.value;
+ let href=animePage(item,site);
+ if(!href){
+  site=site==='al'?'mal':'al';
+  href=animePage(item,site);
+ }
  if(!href)return text;
- const site=href===mal?names.mal:names.al;
- return `<a href="${href}" target="_blank" rel="noopener noreferrer" title="Open on ${site} in a new tab">${text}</a>`;
+ return `<a href="${href}" target="_blank" rel="noopener noreferrer" title="Open on ${names[site]} in a new tab">${text}</a>`;
+}
+function siteBadge(item,site){
+ const href=animePage(item,site,true);
+ return `<a class="${site} badge" href="${escapeText(href)}" target="_blank" rel="noopener noreferrer" title="Open on ${names[site]} in a new tab">${site.toUpperCase()}</a>`;
 }
 const pinKey='aniqueue.pins';
 const pins=new Set();
@@ -357,7 +374,7 @@ function finishPrompt(r){
 }
 function count(r,s){
  const e=r[s];
- const start='<div class="count">'+badge(s);
+ const start='<div class="count">'+siteBadge(r,s);
  if(!e)return start+'<span class="absent" title="Not on this Watching list">—</span></div>';
  const max=scales[e.scale], value=e.score*10/max;
  const canUse=scoreMismatch(r)&&queued(r,'score')===undefined&&e.score>0&&Number.isInteger(value);

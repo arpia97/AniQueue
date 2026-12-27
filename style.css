@@ -74,6 +74,8 @@ nav button:enabled:hover{background:none}nav button:focus-visible{outline-offset
 .nudge,.rating{justify-content:center}.savedscore,.absent{font-size:12px;color:var(--sub);white-space:nowrap}
 .badge{font-size:11px;letter-spacing:.2px;color:var(--sub);font-weight:500;min-width:24px}
 .count .badge{min-width:0;font-weight:600;color:#a3a6af}.savedscore{margin-left:2px;color:#989ba4}
+.count a.badge{padding:5px 3px;margin:-5px -3px;text-decoration:underline dotted #60636b;text-underline-offset:3px}
+.count a.badge:hover,.count a.badge:focus-visible{color:var(--active);text-decoration:underline solid}
 .nudge{gap:0}.nudge button{width:31px;min-height:32px;padding:0;font-size:17px;font-weight:400;border-radius:6px 0 0 6px;color:#c2c3c7}
 .nudge button:last-of-type{border-radius:0 6px 6px 0}.nudge input{width:47px;min-height:32px;border-radius:0;border-inline:0}.nudge input:focus{position:relative}
 .total{font-size:13px;color:var(--sub);width:48px;margin-left:9px;text-align:left}

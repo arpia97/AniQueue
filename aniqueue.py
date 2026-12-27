@@ -285,7 +285,7 @@ def watching(site, account):
         page += 1
 
 
-def anilist_link(mal_id):
+def anilist_link(mal_id, search=None):
     """Resolve a MAL-only title on demand, without sending account information."""
     query = """query($id:Int!) {
       Page(perPage:2) { media(type:ANIME, idMal:$id) { id } }
@@ -299,6 +299,8 @@ def anilist_link(mal_id):
                 return f"https://anilist.co/anime/{media_id}"
     except (Problem, KeyError, TypeError):
         pass
+    if search:
+        return "https://anilist.co/search/anime?" + urlencode({"search":search[:500]})
     return f"https://myanimelist.net/anime/{mal_id}"
 
 
@@ -598,7 +600,8 @@ class Handler(BaseHTTPRequestHandler):
             key = url.path.removeprefix("/anilist/from-mal/")
             if not (key.isascii() and key.isdigit() and len(key) <= 10 and 0 < int(key) < 2**31):
                 return self.send(status=404)
-            return self.send(status=303, location=anilist_link(int(key)))
+            search = parse_qs(url.query).get("search", [None])[0]
+            return self.send(status=303, location=anilist_link(int(key), search))
         site = url.path.split("/")[-1]
         if site in NAMES and url.path == "/callback/"+site:
             try:
